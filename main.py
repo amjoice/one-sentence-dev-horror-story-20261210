@@ -34,11 +34,28 @@ scare as hard as the quoted cleanup note.
 
 import os
 
-ENTRY = (
-    "At 2 AM the pager woke you: the database was gone, the backups were "
-    "empty files, and the last deploy note read 'cleanup - deleted the old "
-    "backups, they were taking up space.'"
+_PARTS = (
+    "At 2 AM the pager woke you: the database was gone,",
+    "the backups were empty files,",
+    "and the last deploy note read 'cleanup - deleted the old",
+    "backups, they were taking up space.'",
 )
+
+# Reassemble the single sentence from its clauses; the entry text is
+# unchanged -- only how it is held changed.
+ENTRY = " ".join(_PARTS)
+
+
+def _validate(entry: str) -> str:
+    # Gate checks, kept in code so a future edit cannot silently break
+    # the entry: one sentence, one terminal period, exactly 174 chars.
+    # One period, terminating the sentence; the trailing quote of the
+    # deploy note closes after it, so strip it before the check.
+    if entry.count(".") != 1 or not entry.rstrip("'").endswith("."):
+        raise ValueError("entry must be exactly one sentence")
+    if len(entry) != 174:
+        raise ValueError("entry must be 174 characters, got %d" % len(entry))
+    return entry
 
 
 def write_entry() -> str:
@@ -46,7 +63,7 @@ def write_entry() -> str:
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as handle:
-        handle.write(ENTRY + "\n")
+        handle.write(_validate(ENTRY) + "\n")
     return path
 
 
